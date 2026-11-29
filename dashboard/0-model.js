@@ -1,4 +1,4 @@
-// Launch Radar's model (radar-6), shared by main.ts and the dashboard page.
+// Launch Radar's model (radar-7), shared by main.ts and the dashboard page.
 //
 // One file, no imports, no network: main.ts runs it in Node to write board.json, and the page runs
 // the same code in the browser over the same snapshot, so the page refits the model itself and checks
@@ -12,7 +12,7 @@
 
 'use strict';
 
-var MODEL_VERSION = 'radar-6';
+var MODEL_VERSION = 'radar-7';
 var BOOTSTRAPS = 200;
 var SEED = 20261114;
 var TBILL_RATE = 0.04; // the T-bill benchmark, 4% a year, shown against every verdict
@@ -29,7 +29,12 @@ var SHRINK_M = 16; // pseudo-observations shrinking an odds subset rate toward i
 // ten-fold and walk-forward Brier (0.196 / 0.195 / 0.212 on the 446 peers), 32 ties it
 // leave-one-out but loses walk-forward, so 16 is the strength the model keeps.
 var WF_MIN_TRAIN = 20; // a walk-forward prediction needs 20 earlier protocols to train on
-var RATIO_CAP = 50; // a priced comp's market cap is at most 50x its TVL; above that is a data quirk
+var RATIO_CAP = 30; // a priced comp's market cap is at most 30x its TVL; above that is a data quirk.
+// The cap falls in the gap of the ratio distribution: the highest kept ratio is 19x and the next
+// protocol sits at 36x (Bitway Earn, a basis-trading token whose cap prices the basis trade, not
+// a launch), so any cap between 19x and 36x keeps the same 103 comps. radar-6's 50x cap kept
+// the 36x row and the fit paid for it on both blind tests (walk-forward x2.67, leave-one-out
+// x2.95); at 30x the same tests read x2.48 and x2.83.
 var DEP_MIN = 1000, DEP_MAX = 25000; // the plan deposit's bounds: the smallest that pays, capped
 
 // The exclusion taxonomy, for the ledger: every protocol lands in exactly one group, so the
@@ -200,7 +205,8 @@ function tierOf(snapshot, p) {
 
 // A priced comp for the value fit: its token trades and the ratio is usable. No listing date is
 // required: the fit and leave-one-out do not need one, and walk-forward runs on the dated subset.
-// Ratios above 50x are data quirks, not comps. Only bridge and exchange tokens are left out: a
+// Ratios above 30x are data quirks, not comps (see RATIO_CAP: the cap falls in the gap between
+// the highest kept ratio, 19x, and the next protocol, 36x). Only bridge and exchange tokens are left out: a
 // bridge or exchange token prices the bridge or the exchange, not a launch. Staked and versioned
 // tokens stay in — they still price a comparable launch — and no wrapped or kin token in this
 // snapshot carries a usable ratio, so the rule covers them vacuously. (ctx is unused: the comps

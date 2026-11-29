@@ -1,7 +1,7 @@
 // A token-radar-01 entry (Node 22, standard library only).
 //
 // The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
-// pre-token protocol with the fitted model in dashboard/0-model.js (radar-6), writes the ranked board to
+// pre-token protocol with the fitted model in dashboard/0-model.js (radar-7), writes the ranked board to
 // /output/board.json, and copies this repository's dashboard/ and screenshots/ to /output. Last, it
 // writes /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
 //
@@ -36,6 +36,16 @@
 //     joint leave-one-out + walk-forward gain. Odds keeps three of six (age, size, chains);
 //     no fourth term survives both blind tests on any peer set tried, so the model stops
 //     at three — the 4-of-5 target was tested, not assumed away.
+//   - radar-7 tightens the priced-comp ratio cap from 50x to 30x: the 36x comp (Bitway Earn)
+//     is a data quirk — the highest kept ratio is 19x, so the cap falls in the gap between
+//     them — and the fit improves on both blind tests (walk-forward x2.48 and leave-one-out
+//     x2.83, against x2.67 and x2.95 for radar-6 on the same snapshot). The age value term
+//     drops out: it lifts walk-forward (x2.48 to x2.42) but leaves the leave-one-out median
+//     unchanged and worsens the mean miss, so it fails the both-tests rule and stays out;
+//     radar-7 keeps the size curve and the category effect only. The odds are unchanged
+//     (age, size, chains on the same 446 peers; Brier 0.196 / 0.195 / 0.212). Ridge 64,
+//     shrinkage 16 and the 200-refit bootstrap are re-tried and kept: 32/128 ridges and
+//     shrinkages 8/12/24 each lose on at least one blind test.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
